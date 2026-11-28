@@ -47,3 +47,24 @@ def test_no_entry_contains_a_literal_tailnet_or_private_ip():
     assert not offenders, (
         f"literal tailnet/private IPs in entries (use the MagicDNS hostname): {offenders}"
     )
+
+
+# A MagicDNS name is <host>.<tailnet>.ts.net. The tailnet label identifies the
+# whole private network, so it is topology even without an address; entries write
+# the literal token {tailnet} and the routing layer fills it from the local node's
+# `tailscale status --json` .MagicDNSSuffix at dispatch.
+TAILNET = re.compile(r"\b[a-z0-9-]+\.ts\.net\b", re.IGNORECASE)
+
+
+def test_detector_flags_tailnet_names_but_not_the_template():
+    assert TAILNET.findall("https://host.tail0000.ts.net/") == ["tail0000.ts.net"]
+    assert TAILNET.findall("https://host.{tailnet}/") == []
+
+
+def test_no_entry_contains_a_tailnet_name():
+    offenders = {
+        path.parent.name: sorted(set(TAILNET.findall(path.read_text(encoding="utf-8"))))
+        for path in sorted(ROOT.glob("*/agent.json"))
+        if TAILNET.search(path.read_text(encoding="utf-8"))
+    }
+    assert not offenders, f"tailnet names in entries (use {{tailnet}}): {list(offenders)}"
