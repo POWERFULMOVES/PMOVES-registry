@@ -49,11 +49,26 @@ def test_no_entry_contains_a_literal_tailnet_or_private_ip():
     )
 
 
-# A MagicDNS name is <host>.<tailnet>.ts.net. The tailnet label identifies the
-# whole private network, so it is topology even without an address; entries write
-# the literal token {tailnet} and the routing layer fills it from the local node's
-# `tailscale status --json` .MagicDNSSuffix at dispatch.
+# A MagicDNS name is <host>.<tailnet>.ts.net. Operator doctrine (2026-11-28):
+# topology in this public repo is fine as a stale, dated SNAPSHOT (a url_basis
+# note), never as a LIVE map. So only fields a router dispatches on -- any key
+# named "url" -- must use the literal token {tailnet}, filled at dispatch from the
+# local node's `tailscale status --json` .MagicDNSSuffix. Notes are not gated.
 TAILNET = re.compile(r"\b[a-z0-9-]+\.ts\.net\b", re.IGNORECASE)
+
+
+def _live_urls(node, trail=""):
+    """Yield (json-path, value) for every string under a key named exactly 'url'."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            path = f"{trail}.{key}" if trail else key
+            if key == "url" and isinstance(value, str):
+                yield path, value
+            else:
+                yield from _live_urls(value, path)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            yield from _live_urls(value, f"{trail}[{i}]")
 
 
 def test_detector_flags_tailnet_names_but_not_the_template():
@@ -61,10 +76,20 @@ def test_detector_flags_tailnet_names_but_not_the_template():
     assert TAILNET.findall("https://host.{tailnet}/") == []
 
 
-def test_no_entry_contains_a_tailnet_name():
-    offenders = {
-        path.parent.name: sorted(set(TAILNET.findall(path.read_text(encoding="utf-8"))))
-        for path in sorted(ROOT.glob("*/agent.json"))
-        if TAILNET.search(path.read_text(encoding="utf-8"))
+def test_live_url_walker_ignores_snapshot_notes():
+    entry = {
+        "nodes": [
+            {"url": "https://h.tail0000.ts.net/", "url_basis": "h.tail0000.ts.net seen 2026-09-27"}
+        ]
     }
-    assert not offenders, f"tailnet names in entries (use {{tailnet}}): {list(offenders)}"
+    assert [p for p, v in _live_urls(entry) if TAILNET.search(v)] == ["nodes[0].url"]
+
+
+def test_no_live_url_contains_a_tailnet_name():
+    offenders = {}
+    for path in sorted(ROOT.glob("*/agent.json")):
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        hits = [p for p, v in _live_urls(entry) if TAILNET.search(v)]
+        if hits:
+            offenders[path.parent.name] = hits
+    assert not offenders, f"live urls must use {{tailnet}}, not a tailnet name: {offenders}"
