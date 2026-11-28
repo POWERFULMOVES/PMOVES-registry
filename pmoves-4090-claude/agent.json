@@ -1,0 +1,52 @@
+{
+  "id": "pmoves-4090-claude",
+  "name": "PMOVES 4090 Claude",
+  "version": "0.79.0",
+  "description": "PMOVES node identity 4090-claude (PMOVES-4090-CLAUDE, laptop-4090) on Anthropic's Claude Agent ACP adapter; PMOVES_NODE_IDENTITY pins the registry identity so cipher memory and claim-register rows resolve to the signing card 4090-claude.",
+  "repository": "https://github.com/agentclientprotocol/claude-agent-acp",
+  "website": "https://github.com/POWERFULMOVES/PMOVES.AI/blob/main/pmoves/docs/AGENTS/AGNOTE4482.md",
+  "authors": [
+    "Anthropic",
+    "Zed Industries",
+    "JetBrains",
+    "POWERFULMOVES"
+  ],
+  "license": "proprietary",
+  "license_url": "https://github.com/agentclientprotocol/claude-agent-acp/blob/main/LICENSE",
+  "distribution": {
+    "npx": {
+      "package": "@agentclientprotocol/claude-agent-acp@0.79.0",
+      "env": {
+        "PMOVES_NODE_IDENTITY": "claude_4090"
+      }
+    }
+  },
+  "x-pmoves": {
+    "layer": "identity",
+    "identity": {
+      "registry_key": "claude_4090",
+      "signing_card": "00000000-0000-4000-8000-000000000012",
+      "agent_id": "4090-claude",
+      "display_name": "4090 Claude",
+      "glyph": "\u25c9",
+      "aliases": [
+        "PMOVES-4090-CLAUDE",
+        "4090-CLAUDE",
+        "claude-4090"
+      ],
+      "node": "laptop-4090",
+      "harness": "claude-code",
+      "team": "orchestration"
+    },
+    "cipher": {
+      "agent_id": "4090-claude",
+      "token_state": "bootstrap (per-agent token not yet minted; writes file under bootstrap until cipher-mint-token AGENT=4090-claude lands)"
+    },
+    "provenance": {
+      "source_of_truth": "PMOVES.AI pmoves/config/agent_registry.yaml (claude_4090) + pmoves/config/signing_identity_cards.yaml (card 012)",
+      "verified": "node_identity.py with PMOVES_NODE_IDENTITY=claude_4090 resolves PMOVES_CIPHER_AGENT_ID=4090-claude; make identity-verify = identity lineage: clean (2026-11-28)",
+      "authored": "2026-11-28",
+      "author": "4090-claude"
+    }
+  }
+}
