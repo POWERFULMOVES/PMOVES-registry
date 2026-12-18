@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -53,7 +54,12 @@ def load_json(path: Path) -> dict:
 def validate_skillset(data: dict, schema: dict | None, dir_name: str | None = None) -> list[str]:
     """Schema plus the cross-field rules a JSON schema cannot express."""
     errors: list[str] = []
-    if schema is not None and HAS_JSONSCHEMA:
+    if schema is not None and not HAS_JSONSCHEMA:
+        # Never report success with the schema's rules (e.g. the full-commit
+        # pin) unchecked.
+        return ["jsonschema is not installed, so the schema cannot be checked "
+                "(run with: uv run --with jsonschema ...)"]
+    if schema is not None:
         validator = jsonschema.Draft202012Validator(schema)
         for err in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
             where = "/".join(str(p) for p in err.path) or "(root)"
@@ -138,6 +144,10 @@ def build_plan(
     and any problems found in the source checkout.
     """
     source = data["source"]
+    if source_root is not None:
+        # The skills CLI reads a bare relative path like skills/PMOVES-skills/...
+        # as GitHub owner/repo shorthand, so always emit an absolute path.
+        source_root = Path(source_root).absolute()
     canonical = [s["name"] for s in data["skills"] if s["status"] == "canonical"]
     pending = [s["name"] for s in data["skills"] if s["status"] == "adopt"]
 
@@ -194,6 +204,14 @@ def build_plan(
     }
 
 
+def _shell_arg(arg: str) -> str:
+    """Quote one argv item for display, keeping $SKILLS_ROOT expandable."""
+    if arg.startswith("$SKILLS_ROOT/"):
+        rest = arg[len("$SKILLS_ROOT/"):]
+        return f'"$SKILLS_ROOT/{rest}"' if shlex.quote(rest) == rest else '"$SKILLS_ROOT/"' + shlex.quote(rest)
+    return shlex.quote(arg)
+
+
 def format_plan(plan: dict) -> str:
     lines = [
         f"skill set {plan['id']}: {len(plan['skills'])} skills from "
@@ -203,8 +221,8 @@ def format_plan(plan: dict) -> str:
     if plan["pending_adoption"]:
         lines.append("  waiting to move into the source: " + ", ".join(plan["pending_adoption"]))
     if plan["cli"]["argv"]:
-        env = " ".join(f"{k}={v}" for k, v in plan["cli"]["env"].items())
-        lines.append(f"  run: {env} skills " + " ".join(plan["cli"]["argv"]))
+        env = " ".join(f"{k}={shlex.quote(str(v))}" for k, v in plan["cli"]["env"].items())
+        lines.append(f"  run: {env} skills " + " ".join(_shell_arg(a) for a in plan["cli"]["argv"]))
     for harness, target in plan["targets"].items():
         lines.append(f"    {harness} -> {target}")
     for harness, plugin in plan["native"].items():

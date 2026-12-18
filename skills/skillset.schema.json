@@ -227,7 +227,8 @@
   "$defs": {
     "relpath": {
       "type": "string",
-      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$"
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$)).+$",
+      "description": "Relative POSIX path: no leading slash, drive letter, backslash or .. segment."
     },
     "location": {
       "type": "object",

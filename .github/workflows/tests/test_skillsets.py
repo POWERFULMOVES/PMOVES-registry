@@ -233,3 +233,37 @@ class TestCli:
         out = capsys.readouterr().out
         assert "waiting to move into the source: beta" in out
         assert "agent-zero -> native plugin" in out
+
+
+class TestReviewFixes:
+    @pytest.mark.parametrize("bad", ["C:/escape", "..\\escape", "a\\b", "/abs"])
+    def test_relpath_rejects_windows_and_absolute(self, bad):
+        data = _minimal()
+        data["source"]["skills_path"] = bad
+        assert skillsets.validate_skillset(data, _schema(), "demo")
+
+    def test_relpath_keeps_ordinary_paths(self):
+        data = _minimal()
+        data["source"]["skills_path"] = "skills/github"
+        assert skillsets.validate_skillset(data, _schema(), "demo") == []
+
+    def test_no_success_without_jsonschema(self, monkeypatch):
+        monkeypatch.setattr(skillsets, "HAS_JSONSCHEMA", False)
+        data = _minimal()
+        data["source"]["ref"] = "main"
+        errors = skillsets.validate_skillset(data, _schema(), "demo")
+        assert errors and "jsonschema" in errors[0]
+
+    def test_relative_source_root_is_made_absolute(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        plan = skillsets.build_plan(_minimal(), source_root=skillsets.Path("skills/PMOVES-skills"))
+        assert plan["cli"]["argv"][1] == str(tmp_path / "skills/PMOVES-skills/skills/github")
+
+    def test_displayed_command_keeps_argument_boundaries(self, tmp_path):
+        root = tmp_path / "catalog checkout"
+        text = skillsets.format_plan(skillsets.build_plan(_minimal(), source_root=root))
+        assert f"skills add '{root}/skills/github'" in text
+
+    def test_displayed_command_keeps_skills_root_expandable(self):
+        text = skillsets.format_plan(skillsets.build_plan(_minimal()))
+        assert 'skills add "$SKILLS_ROOT/skills/github"' in text

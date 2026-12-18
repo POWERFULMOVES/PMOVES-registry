@@ -49,7 +49,8 @@ once it merges they become `canonical` here and the PMOVES.AI copies retire.
 ## Tooling
 
 ```bash
-# Validate every set (also runs in CI through tests/test_skillsets.py)
+# Validate every set. CI runs tests/test_skillsets.py only when Build Registry
+# is dispatched (push/PR triggers do not fire here): gh workflow run build-registry.yml --ref <branch>
 uv run --with jsonschema .github/workflows/skillsets.py validate
 
 # Show how each harness receives a set
