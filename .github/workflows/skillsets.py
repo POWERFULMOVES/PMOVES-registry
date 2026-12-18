@@ -270,7 +270,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR no skill set {args.id!r} at {path}", file=sys.stderr)
         return 2
     data = load_json(path)
-    schema = load_json(SCHEMA_PATH) if SCHEMA_PATH.exists() else None
+    # Without the schema, validate_skillset skips the schema rules (the full-commit
+    # pin among them), so a plan would pass a manifest that validate rejects.
+    if not SCHEMA_PATH.exists():
+        print(f"ERROR missing schema {SCHEMA_PATH}", file=sys.stderr)
+        return 1
+    schema = load_json(SCHEMA_PATH)
     errors = validate_skillset(data, schema, args.id)
     if errors:
         for err in errors:

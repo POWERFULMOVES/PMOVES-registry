@@ -26,7 +26,7 @@ Each set is `skills/<id>/skillset.json`, checked against
 
 | Set | Source | Skills |
 | --- | --- | --- |
-| [`github`](github/skillset.json) | PMOVES-skills, `PMOVES.AI-Edition-Hardened`, `skills/github` | 8 `github-*`/PMOVES skills; 8 more waiting on PMOVES-skills #10 |
+| [`github`](github/skillset.json) | PMOVES-skills, `PMOVES.AI-Edition-Hardened`, `skills/github` | 16 skills, all canonical (`github-*` plus the 8 PMOVES skills moved in by PMOVES-skills #10) |
 
 ### Where the skills come from
 

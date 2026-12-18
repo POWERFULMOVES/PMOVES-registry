@@ -225,6 +225,11 @@ class TestCli:
     def test_plan_unknown_set(self, capsys):
         assert skillsets.main(["plan", "nope"]) == 2
 
+    def test_plan_fails_without_schema(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(skillsets, "SCHEMA_PATH", tmp_path / "missing.schema.json")
+        assert skillsets.main(["plan", "github"]) == 1
+        assert "missing schema" in capsys.readouterr().err
+
     def test_plan_from_temp_skills_dir(self, tmp_path, capsys):
         set_dir = tmp_path / "demo"
         set_dir.mkdir()
