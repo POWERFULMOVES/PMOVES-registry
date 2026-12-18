@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/POWERFULMOVES/PMOVES-registry/skills/skillset.schema.json",
+  "title": "PMOVES skill set",
+  "description": "One skill set: where its skills come from (a pinned source repo), which harnesses receive them and where, and which older copies it replaces.",
+  "type": "object",
+  "required": [
+    "id",
+    "description",
+    "source",
+    "scope",
+    "skills",
+    "harnesses",
+    "replaces"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repo",
+        "branch",
+        "ref",
+        "skills_path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "skills_path": {
+          "$ref": "#/$defs/relpath"
+        },
+        "commands_path": {
+          "$ref": "#/$defs/relpath"
+        },
+        "workflows_path": {
+          "$ref": "#/$defs/relpath"
+        },
+        "pmoves_checkouts": {
+          "description": "Where PMOVES.AI checks this repo out, as submodule paths.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relpath"
+          }
+        }
+      }
+    },
+    "scope": {
+      "description": "global installs into each harness's user-level skills dir; project into the repo's per-harness dir.",
+      "enum": [
+        "global",
+        "project"
+      ]
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status",
+          "purpose"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "status": {
+            "description": "canonical: lives in the source repo now and is projected. adopt: the job belongs in the set but no copy lives in the source repo yet, so nothing is projected for it.",
+            "enum": [
+              "canonical",
+              "adopt"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claude_only_keys": {
+            "description": "SKILL.md frontmatter keys only Claude Code honours; other harnesses ignore them.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "adopt_from": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "if": {
+          "properties": {
+            "status": {
+              "const": "adopt"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "adopt_from"
+          ]
+        }
+      }
+    },
+    "harnesses": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "delivery"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "delivery": {
+            "description": "skills-cli: the PMOVES-skills CLI copies the set in. native: the harness has its own plugin format, recorded in native_plugin.",
+            "enum": [
+              "skills-cli",
+              "native"
+            ]
+          },
+          "skills_cli_agent": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "project_dir": {
+            "$ref": "#/$defs/relpath"
+          },
+          "global_dir": {
+            "type": "string",
+            "pattern": "^~/"
+          },
+          "archon_reads": {
+            "description": "True when Archon's own skill resolver also reads this harness's dir for the set's scope, so an Archon run on this machine finds the same skills.",
+            "type": "boolean"
+          },
+          "launcher": {
+            "$ref": "#/$defs/relpath"
+          },
+          "native_plugin": {
+            "$ref": "#/$defs/location"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "if": {
+          "properties": {
+            "delivery": {
+              "const": "skills-cli"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "skills_cli_agent",
+            "project_dir",
+            "global_dir"
+          ]
+        },
+        "else": {
+          "required": [
+            "native_plugin"
+          ]
+        }
+      }
+    },
+    "replaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "copy",
+          "harness",
+          "action",
+          "replaced_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "copy": {
+            "$ref": "#/$defs/location"
+          },
+          "harness": {
+            "type": "string"
+          },
+          "action": {
+            "description": "retire: remove once projection lands. wrap: keep as a thin harness-native entry that defers to the set. keep: PMOVES-specific, not a duplicate of the set.",
+            "enum": [
+              "retire",
+              "wrap",
+              "keep"
+            ]
+          },
+          "replaced_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "relpath": {
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$)).+$",
+      "description": "Relative POSIX path: no leading slash, drive letter, backslash or .. segment."
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "repo",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "path": {
+          "$ref": "#/$defs/relpath"
+        },
+        "seen_at": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        }
+      }
+    }
+  }
+}

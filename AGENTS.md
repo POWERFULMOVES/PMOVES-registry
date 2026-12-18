@@ -73,6 +73,21 @@ GitHub Actions runs the nightly protocol matrix natively on the runner (`uv` + N
 The generic Docker wrapper keeps state under `.docker-state/` in the repo, defaults to `linux/amd64` to match `ubuntu-latest`, injects a passwd entry for the current UID inside the container, and disables Python keyring backends to avoid host keychain prompts during local verification. It reuses an existing local Docker image when the requested platform and image inputs still match, and rebuilds automatically when they do not; set `ACP_REGISTRY_BUILD_IMAGE=1` to force a rebuild. Treat the Docker wrappers as the canonical local path; use host-native `uv run ...` commands only when you intentionally want to debug outside the container. Set `ACP_REGISTRY_DOCKER_PLATFORM=` to opt out of the default platform override when you explicitly want native-architecture debugging.
 Set `ACP_PROTOCOL_MATRIX_SKIP_AGENTS=crow-cli` to skip specific agents during matrix generation.
 
+## Skill Sets
+
+`skills/<id>/skillset.json` lists which PMOVES-skills catalog skills every
+harness gets, pinned to a commit, and the older copies they replace. Sets carry
+no skill files of their own. See [skills/README.md](skills/README.md).
+The `skills/` directory is skipped by the agent build.
+
+```bash
+# Validate skill sets
+uv run --with jsonschema .github/workflows/skillsets.py validate
+
+# Show how each harness receives a set (add --source-root PATH --json for launchers)
+uv run --with jsonschema .github/workflows/skillsets.py plan github
+```
+
 ## Architecture
 
 This is a registry of ACP (Agent Client Protocol) agents. The structure is:

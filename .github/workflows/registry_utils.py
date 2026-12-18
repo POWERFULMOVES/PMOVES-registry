@@ -24,6 +24,7 @@ SKIP_DIRS = {
     ".sandbox",
     ".sparkle-space",
     ".ruff_cache",
+    "skills",
 }
 
 AGENT_ENV_RESERVED_NAMES = {
