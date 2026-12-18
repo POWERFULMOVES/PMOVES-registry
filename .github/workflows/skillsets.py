@@ -57,8 +57,10 @@ def validate_skillset(data: dict, schema: dict | None, dir_name: str | None = No
     if schema is not None and not HAS_JSONSCHEMA:
         # Never report success with the schema's rules (e.g. the full-commit
         # pin) unchecked.
-        return ["jsonschema is not installed, so the schema cannot be checked "
-                "(run with: uv run --with jsonschema ...)"]
+        return [
+            "jsonschema is not installed, so the schema cannot be checked "
+            "(run with: uv run --with jsonschema ...)"
+        ]
     if schema is not None:
         validator = jsonschema.Draft202012Validator(schema)
         for err in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
@@ -207,8 +209,10 @@ def build_plan(
 def _shell_arg(arg: str) -> str:
     """Quote one argv item for display, keeping $SKILLS_ROOT expandable."""
     if arg.startswith("$SKILLS_ROOT/"):
-        rest = arg[len("$SKILLS_ROOT/"):]
-        return f'"$SKILLS_ROOT/{rest}"' if shlex.quote(rest) == rest else '"$SKILLS_ROOT/"' + shlex.quote(rest)
+        rest = arg[len("$SKILLS_ROOT/") :]
+        if shlex.quote(rest) == rest:
+            return f'"$SKILLS_ROOT/{rest}"'
+        return '"$SKILLS_ROOT/"' + shlex.quote(rest)
     return shlex.quote(arg)
 
 
