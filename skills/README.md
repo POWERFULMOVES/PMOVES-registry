@@ -42,9 +42,9 @@ Archon is one capability provider, not the source. It reads skills from
 catalog skills. Its own skills (`archon-cli`, `triage`, `release`) work on and
 through Archon and stay in PMOVES-Archon, marked `keep`.
 
-The `adopt` skills (`ci-expedition`, `pmoves-pr-merge`, `pr-monitor` and five
-more) lived only in PMOVES.AI. PMOVES-skills #10 moves them into the catalog;
-once it merges they become `canonical` here and the PMOVES.AI copies retire.
+The eight skills that lived only in PMOVES.AI (`ci-expedition`, `pmoves-pr-merge`,
+`pr-monitor` and five more) moved into the catalog in PMOVES-skills #10, so they
+are `canonical` here now and the PMOVES.AI copies can retire.
 
 ## Tooling
 
