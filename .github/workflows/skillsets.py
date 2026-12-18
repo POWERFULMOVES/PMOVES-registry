@@ -7,7 +7,7 @@ replaces. This script is the registry side of that contract:
 
     skillsets.py validate                       # every skills/*/skillset.json
     skillsets.py plan github                    # PMOVES-skills CLI argv per scope
-    skillsets.py plan github --archon-root PATH --json
+    skillsets.py plan github --source-root PATH --json
 
 `plan` does not install anything. It prints the argv that a launcher's
 projection step (PMOVES.AI pm-skills-project.sh) runs with the PMOVES-skills
@@ -154,7 +154,7 @@ def build_plan(
     src_arg = (
         str(source_root / source["skills_path"])
         if source_root
-        else f"$ARCHON_ROOT/{source['skills_path']}"
+        else f"$SKILLS_ROOT/{source['skills_path']}"
     )
     argv: list[str] = ["add", src_arg]
     for name in canonical:
@@ -224,7 +224,6 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("id", help="skill set id (directory under skills/)")
     p_plan.add_argument(
         "--source-root",
-        "--archon-root",
         dest="source_root",
         type=Path,
         help="local checkout of the set's source repo",

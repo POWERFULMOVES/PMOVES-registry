@@ -1,49 +1,135 @@
 {
   "id": "github",
-  "description": "GitHub work (issues, pull requests, reviews, releases) for every PMOVES harness, sourced from Archon. Archon runs the work as workflows; these skills are how each harness asks for it.",
+  "description": "GitHub work (auth, issues, pull requests, reviews, merges, fork and submodule upkeep) for every PMOVES harness, sourced from the PMOVES-skills catalog. Archon is a capability provider and a consumer: it reads the same skills from .claude/skills and .agents/skills.",
   "source": {
-    "repo": "POWERFULMOVES/PMOVES-Archon",
+    "repo": "POWERFULMOVES/PMOVES-skills",
     "branch": "PMOVES.AI-Edition-Hardened",
-    "ref": "490d74bcedec73b846e10a89a7610aecfd1f601d",
-    "skills_path": ".claude/skills",
-    "commands_path": ".archon/commands/defaults",
-    "workflows_path": ".archon/workflows/defaults",
+    "ref": "112a00d6c97749536e73474b8bb2e776599d377a",
+    "skills_path": "skills/github",
     "pmoves_checkouts": [
-      "PMOVES-Archon",
-      "pmoves/integrations/archon"
+      "skills/PMOVES-skills"
     ]
   },
   "scope": "global",
   "skills": [
     {
-      "name": "archon-cli",
+      "name": "github-auth",
       "status": "canonical",
-      "purpose": "Run Archon workflows on a repo and manage the runs: fix issue #N, review a PR, resolve conflicts, sync a PR with main, approve or resume a run."
+      "purpose": "Authenticate gh and git for GitHub work."
     },
     {
-      "name": "triage",
+      "name": "github-code-review",
       "status": "canonical",
-      "purpose": "Label GitHub issues by type, effort, priority and area through gh.",
-      "claude_only_keys": [
-        "context",
-        "agent",
-        "allowed-tools",
-        "disable-model-invocation"
-      ]
+      "purpose": "Review a pull request's diff and leave findings."
     },
     {
-      "name": "release",
+      "name": "github-issue-to-pr",
       "status": "canonical",
-      "purpose": "Cut a release from dev: changelog from commits, version bump, PR to main."
+      "purpose": "Take an issue through branch, fix and pull request."
     },
     {
-      "name": "github",
+      "name": "github-issues",
+      "status": "canonical",
+      "purpose": "Create, label, triage and close issues through gh."
+    },
+    {
+      "name": "github-pr-workflow",
+      "status": "canonical",
+      "purpose": "Open, update, check and merge pull requests."
+    },
+    {
+      "name": "github-repo-management",
+      "status": "canonical",
+      "purpose": "Repo settings, releases, branches and Actions through gh."
+    },
+    {
+      "name": "hermes-pmoves-pr-review",
+      "status": "canonical",
+      "purpose": "PMOVES review pass on a pull request from the Hermes profile."
+    },
+    {
+      "name": "pmoves-lane-register",
+      "status": "canonical",
+      "purpose": "Register a work lane before claiming PMOVES PRs."
+    },
+    {
+      "name": "ci-expedition",
       "status": "adopt",
-      "purpose": "Plain gh CLI work outside an Archon run: auth, PRs, issues, reviews, Actions, repo admin.",
+      "purpose": "Diagnose CI and GHCR failures by signature before guessing a cause.",
       "adopt_from": {
-        "repo": "POWERFULMOVES/PMOVES-hermes-agent",
-        "path": "skills/software-development/github",
-        "seen_at": "43129fa"
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/ci-expedition",
+        "seen_at": "6b9e16e"
+      }
+    },
+    {
+      "name": "fleet-fork-sync",
+      "status": "adopt",
+      "purpose": "Sync PMOVES forks from upstream and promote submodule gitlinks.",
+      "adopt_from": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/fleet-fork-sync",
+        "seen_at": "6b9e16e"
+      }
+    },
+    {
+      "name": "hermes-pr-workflow",
+      "status": "adopt",
+      "purpose": "Review, cherry-pick, rebase-merge and salvage pull requests.",
+      "adopt_from": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/hermes-pr-workflow",
+        "seen_at": "6b9e16e"
+      }
+    },
+    {
+      "name": "pmoves-pair-review",
+      "status": "adopt",
+      "purpose": "Reciprocal pair review for parallel agent-session PRs.",
+      "adopt_from": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-pair-review",
+        "seen_at": "6b9e16e"
+      }
+    },
+    {
+      "name": "pmoves-pr-merge",
+      "status": "adopt",
+      "purpose": "Merge a PMOVES.AI PR through the guarded closeout target.",
+      "adopt_from": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-pr-merge",
+        "seen_at": "6b9e16e"
+      }
+    },
+    {
+      "name": "pmoves-regression-provenance",
+      "status": "adopt",
+      "purpose": "Root-cause a red check before calling it pre-existing.",
+      "adopt_from": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-regression-provenance",
+        "seen_at": "6b9e16e"
+      }
+    },
+    {
+      "name": "pmoves-submodule-fleet",
+      "status": "adopt",
+      "purpose": "Audit submodules for detached heads and stale gitlinks.",
+      "adopt_from": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-submodule-fleet",
+        "seen_at": "6b9e16e"
+      }
+    },
+    {
+      "name": "pr-monitor",
+      "status": "adopt",
+      "purpose": "Capture merge blockers and review learnings, gate merge readiness.",
+      "adopt_from": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": "pmoves/skills/pr-monitor-skill",
+        "seen_at": "6b9e16e"
       }
     }
   ],
@@ -78,7 +164,7 @@
       "global_dir": "~/.kilo/skills",
       "archon_reads": false,
       "launcher": "deploy/provision/kilo-pmoves.sh",
-      "note": "PMOVES.AI also tracks Kilo-native kilocode-* skills in .kilocode/skills; this set does not write there."
+      "note": "Kilo-native kilocode-* lane skills move into the catalog's harness-lanes category (PMOVES-skills #10); this set does not write .kilocode/skills."
     },
     "kimi-code-cli": {
       "delivery": "skills-cli",
@@ -109,16 +195,14 @@
       "skills_cli_agent": "pi",
       "project_dir": ".pi/skills",
       "global_dir": "~/.pi/agent/skills",
-      "archon_reads": false,
-      "note": "Archon runs Pi as a provider and passes skills by name from its own search roots."
+      "archon_reads": false
     },
     "github-copilot": {
       "delivery": "skills-cli",
       "skills_cli_agent": "github-copilot",
       "project_dir": ".agents/skills",
       "global_dir": "~/.copilot/skills",
-      "archon_reads": false,
-      "note": "Archon runs Copilot as a provider and passes skills by name from its own search roots."
+      "archon_reads": false
     },
     "agent-zero": {
       "delivery": "native",
@@ -127,10 +211,36 @@
         "path": "plugins/github",
         "seen_at": "03ad00d"
       },
-      "note": "Agent Zero takes plugins, not SKILL.md dirs. Its github plugin stays until it can call archon-cli."
+      "note": "Agent Zero copies catalog SKILL.md dirs in through ensure-agint-skills.ps1 (PMOVES.AI #3338); its github plugin stays as the native entry."
     }
   },
   "replaces": [
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/ci-expedition",
+        "seen_at": "6b9e16e"
+      },
+      "harness": "claude-code",
+      "action": "retire",
+      "replaced_by": [
+        "ci-expedition"
+      ],
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/fleet-fork-sync",
+        "seen_at": "6b9e16e"
+      },
+      "harness": "claude-code",
+      "action": "retire",
+      "replaced_by": [
+        "fleet-fork-sync"
+      ],
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
+    },
     {
       "copy": {
         "repo": "POWERFULMOVES/PMOVES.AI",
@@ -140,10 +250,74 @@
       "harness": "claude-code",
       "action": "retire",
       "replaced_by": [
-        "archon-cli",
-        "github"
+        "hermes-pr-workflow"
       ],
-      "note": "PR review, cherry-pick, merge and salvage; Archon's PR workflows and the github skill cover it."
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-pair-review",
+        "seen_at": "6b9e16e"
+      },
+      "harness": "claude-code",
+      "action": "retire",
+      "replaced_by": [
+        "pmoves-pair-review"
+      ],
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-pr-merge",
+        "seen_at": "6b9e16e"
+      },
+      "harness": "claude-code",
+      "action": "retire",
+      "replaced_by": [
+        "pmoves-pr-merge"
+      ],
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-regression-provenance",
+        "seen_at": "6b9e16e"
+      },
+      "harness": "claude-code",
+      "action": "retire",
+      "replaced_by": [
+        "pmoves-regression-provenance"
+      ],
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": ".claude/skills/pmoves-submodule-fleet",
+        "seen_at": "6b9e16e"
+      },
+      "harness": "claude-code",
+      "action": "retire",
+      "replaced_by": [
+        "pmoves-submodule-fleet"
+      ],
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES.AI",
+        "path": "pmoves/skills/pr-monitor-skill",
+        "seen_at": "6b9e16e"
+      },
+      "harness": "claude-code",
+      "action": "retire",
+      "replaced_by": [
+        "pr-monitor"
+      ],
+      "note": "Moved into the catalog by PMOVES-skills #10; delete here once launchers project from the catalog."
     },
     {
       "copy": {
@@ -154,8 +328,9 @@
       "harness": "claude-code",
       "action": "retire",
       "replaced_by": [
-        "github",
-        "triage"
+        "github-pr-workflow",
+        "github-issues",
+        "github-code-review"
       ],
       "note": "Slash-command copy of gh actions, issues, PR review and security."
     },
@@ -167,19 +342,10 @@
       },
       "harness": "claude-code",
       "action": "retire",
-      "replaced_by": [],
-      "note": "Same flow as pmoves/skills/pr-monitor-skill, which is the harness-neutral copy to keep."
-    },
-    {
-      "copy": {
-        "repo": "POWERFULMOVES/PMOVES.AI",
-        "path": "pmoves/skills/pr-monitor-skill",
-        "seen_at": "6b9e16e"
-      },
-      "harness": "claude-code",
-      "action": "keep",
-      "replaced_by": [],
-      "note": "PMOVES merge-readiness flow (review learnings, CHIT packet). Not a copy of anything in Archon."
+      "replaced_by": [
+        "pr-monitor"
+      ],
+      "note": "Same flow as the pr-monitor skill."
     },
     {
       "copy": {
@@ -190,9 +356,11 @@
       "harness": "hermes-agent",
       "action": "wrap",
       "replaced_by": [
-        "github"
+        "github-pr-workflow",
+        "github-issues",
+        "github-repo-management"
       ],
-      "note": "Moves into Archon as the github skill, then projects back to Hermes like every other harness."
+      "note": "The Hermes profile is the catalog's upstream (PMOVES_SYNC.md); Hermes gets the catalog copies back through this set."
     },
     {
       "copy": {
@@ -203,21 +371,43 @@
       "harness": "agent-zero",
       "action": "wrap",
       "replaced_by": [
-        "archon-cli",
-        "github"
+        "github-pr-workflow",
+        "github-issues"
       ],
-      "note": "Kept as Agent Zero's native entry; it should defer to Archon rather than carry its own gh playbook."
+      "note": "Kept as Agent Zero's native entry; it should defer to the catalog skills rather than carry its own gh playbook."
     },
     {
       "copy": {
-        "repo": "POWERFULMOVES/PMOVES.AI",
-        "path": ".claude/skills/pmoves-pr-merge",
-        "seen_at": "6b9e16e"
+        "repo": "POWERFULMOVES/PMOVES-Archon",
+        "path": ".claude/skills/archon-cli",
+        "seen_at": "490d74b"
       },
       "harness": "claude-code",
       "action": "keep",
       "replaced_by": [],
-      "note": "PMOVES closeout rules (guarded merge, register rows). Not a copy of anything in Archon."
+      "note": "Archon's own skill for working on and through Archon. Archon is a provider; it keeps these."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES-Archon",
+        "path": ".claude/skills/triage",
+        "seen_at": "490d74b"
+      },
+      "harness": "claude-code",
+      "action": "keep",
+      "replaced_by": [],
+      "note": "Archon's own skill for working on and through Archon. Archon is a provider; it keeps these."
+    },
+    {
+      "copy": {
+        "repo": "POWERFULMOVES/PMOVES-Archon",
+        "path": ".claude/skills/release",
+        "seen_at": "490d74b"
+      },
+      "harness": "claude-code",
+      "action": "keep",
+      "replaced_by": [],
+      "note": "Archon's own skill for working on and through Archon. Archon is a provider; it keeps these."
     }
   ]
 }

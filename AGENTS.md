@@ -75,15 +75,16 @@ Set `ACP_PROTOCOL_MATRIX_SKIP_AGENTS=crow-cli` to skip specific agents during ma
 
 ## Skill Sets
 
-`skills/<id>/skillset.json` lists the skills every harness gets, from one pinned
-source repo, and the older copies they replace. See [skills/README.md](skills/README.md).
+`skills/<id>/skillset.json` lists which PMOVES-skills catalog skills every
+harness gets, pinned to a commit, and the older copies they replace. Sets carry
+no skill files of their own. See [skills/README.md](skills/README.md).
 The `skills/` directory is skipped by the agent build.
 
 ```bash
 # Validate skill sets
 uv run --with jsonschema .github/workflows/skillsets.py validate
 
-# Show how each harness receives a set (add --archon-root PATH --json for launchers)
+# Show how each harness receives a set (add --source-root PATH --json for launchers)
 uv run --with jsonschema .github/workflows/skillsets.py plan github
 ```
 

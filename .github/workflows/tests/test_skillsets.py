@@ -19,10 +19,10 @@ def _minimal() -> dict:
         "id": "demo",
         "description": "demo set",
         "source": {
-            "repo": "POWERFULMOVES/PMOVES-Archon",
+            "repo": "POWERFULMOVES/PMOVES-skills",
             "branch": "main",
             "ref": "0" * 40,
-            "skills_path": ".claude/skills",
+            "skills_path": "skills/github",
         },
         "scope": "global",
         "skills": [
@@ -68,11 +68,17 @@ class TestRepoSkillsets:
         assert skillsets.find_skillsets(), "expected at least one skills/*/skillset.json"
         assert skillsets.validate_all() == []
 
-    def test_github_set_sources_from_archon(self):
+    def test_github_set_sources_from_skills_catalog(self):
         data = skillsets.load_json(skillsets.SKILLS_DIR / "github" / "skillset.json")
-        assert data["source"]["repo"] == "POWERFULMOVES/PMOVES-Archon"
+        assert data["source"]["repo"] == "POWERFULMOVES/PMOVES-skills"
+        assert data["source"]["skills_path"] == "skills/github"
         canonical = {s["name"] for s in data["skills"] if s["status"] == "canonical"}
-        assert {"archon-cli", "triage", "release"} <= canonical
+        assert {"github-pr-workflow", "github-issues", "github-auth"} <= canonical
+
+    def test_archon_skills_are_kept_with_archon(self):
+        data = skillsets.load_json(skillsets.SKILLS_DIR / "github" / "skillset.json")
+        archon = [r for r in data["replaces"] if r["copy"]["repo"] == "POWERFULMOVES/PMOVES-Archon"]
+        assert archon and all(r["action"] == "keep" for r in archon)
 
     def test_skills_dir_is_not_an_agent_entry(self):
         assert should_skip_dir("skills")
@@ -155,7 +161,7 @@ class TestPlan:
     def test_argv_projects_canonical_only(self):
         plan = skillsets.build_plan(_minimal())
         argv = plan["cli"]["argv"]
-        assert argv[:2] == ["add", "$ARCHON_ROOT/.claude/skills"]
+        assert argv[:2] == ["add", "$SKILLS_ROOT/skills/github"]
         assert argv[2:4] == ["-s", "alpha"]
         assert "beta" not in argv
         assert plan["pending_adoption"] == ["beta"]
@@ -182,18 +188,18 @@ class TestPlan:
             skillsets.build_plan(_minimal(), only=["ghost"])
 
     def test_source_root_checks_skills_and_pin(self, tmp_path):
-        (tmp_path / ".claude" / "skills" / "alpha").mkdir(parents=True)
+        (tmp_path / "skills" / "github" / "alpha").mkdir(parents=True)
         plan = skillsets.build_plan(_minimal(), source_root=tmp_path)
-        assert plan["problems"] == [f"alpha: no SKILL.md under {tmp_path / '.claude/skills'}"]
-        (tmp_path / ".claude" / "skills" / "alpha" / "SKILL.md").write_text(
+        assert plan["problems"] == [f"alpha: no SKILL.md under {tmp_path / 'skills/github'}"]
+        (tmp_path / "skills" / "github" / "alpha" / "SKILL.md").write_text(
             "---\nname: alpha\n---\n"
         )
         plan = skillsets.build_plan(_minimal(), source_root=tmp_path)
         assert plan["problems"] == []
-        assert plan["cli"]["argv"][1] == str(tmp_path / ".claude/skills")
+        assert plan["cli"]["argv"][1] == str(tmp_path / "skills/github")
 
     def test_pin_drift_is_a_warning(self, tmp_path):
-        skill = tmp_path / ".claude" / "skills" / "alpha"
+        skill = tmp_path / "skills" / "github" / "alpha"
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text("---\nname: alpha\n---\n")
         git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t"]
@@ -213,7 +219,7 @@ class TestCli:
     def test_plan_json(self, capsys):
         assert skillsets.main(["plan", "github", "--json"]) == 0
         plan = json.loads(capsys.readouterr().out)
-        assert plan["source"]["repo"] == "POWERFULMOVES/PMOVES-Archon"
+        assert plan["source"]["repo"] == "POWERFULMOVES/PMOVES-skills"
         assert "agent-zero" in plan["native"]
 
     def test_plan_unknown_set(self, capsys):
